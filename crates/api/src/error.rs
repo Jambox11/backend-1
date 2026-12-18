@@ -98,3 +98,22 @@ pub fn error_response(status: StatusCode, code: &str, message: &str) -> Response
     });
     (status, Json(body)).into_response()
 }
+
+/// Validate a payoff series request before any series computation.
+///
+/// Rejects an empty `legs` list and a zero `steps` count with a 4xx
+/// validation error naming the offending field, so the handler never
+/// panics or returns a malformed/empty series.
+pub fn validate_payoff_request(legs_len: usize, steps: usize) -> Result<(), ApiError> {
+    if legs_len == 0 {
+        return Err(ApiError::Validation(
+            "field `legs` must contain at least one leg".to_string(),
+        ));
+    }
+    if steps == 0 {
+        return Err(ApiError::Validation(
+            "field `steps` must be greater than zero".to_string(),
+        ));
+    }
+    Ok(())
+}
