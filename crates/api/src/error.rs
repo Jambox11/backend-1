@@ -25,6 +25,8 @@ pub enum ApiError {
     MalformedRequest(String),
     /// Generic bad request.
     BadRequest(String),
+    /// Request failed validation (e.g. out-of-range pagination limit).
+    Validation(String),
     /// Resource not found.
     NotFound(String),
     /// Internal server error.
@@ -36,6 +38,7 @@ impl ApiError {
         match self {
             ApiError::MalformedRequest(_) => (StatusCode::BAD_REQUEST, "MALFORMED_REQUEST"),
             ApiError::BadRequest(_) => (StatusCode::BAD_REQUEST, "BAD_REQUEST"),
+            ApiError::Validation(_) => (StatusCode::BAD_REQUEST, "VALIDATION_ERROR"),
             ApiError::NotFound(_) => (StatusCode::NOT_FOUND, "NOT_FOUND"),
             ApiError::Internal(_) => (StatusCode::INTERNAL_SERVER_ERROR, "INTERNAL_ERROR"),
         }
@@ -45,6 +48,7 @@ impl ApiError {
         match self {
             ApiError::MalformedRequest(m)
             | ApiError::BadRequest(m)
+            | ApiError::Validation(m)
             | ApiError::NotFound(m)
             | ApiError::Internal(m) => m,
         }
